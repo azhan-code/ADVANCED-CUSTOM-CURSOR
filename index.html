@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Custom Cursor & Magnetic Buttons</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Poppins, sans-serif;
+}
+body{
+  min-height:100vh;
+  background:radial-gradient(circle at top,#1a1f3c,#050510);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+  color:#fff;
+  cursor:none;
+}
+
+/* ===== CURSOR ===== */
+.cursor{
+  width:14px;
+  height:14px;
+  background:#fff;
+  border-radius:50%;
+  position:fixed;
+  pointer-events:none;
+  transform:translate(-50%,-50%);
+  transition:transform .15s ease;
+  z-index:999;
+}
+.cursor-outline{
+  width:40px;
+  height:40px;
+  border:2px solid rgba(255,255,255,.5);
+  border-radius:50%;
+  position:fixed;
+  pointer-events:none;
+  transform:translate(-50%,-50%);
+  transition:.25s ease;
+  z-index:998;
+}
+
+/* ===== BUTTONS ===== */
+.container{
+  display:flex;
+  gap:40px;
+}
+.btn{
+  padding:20px 50px;
+  border-radius:40px;
+  border:none;
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(14px);
+  color:#fff;
+  font-size:1.1rem;
+  cursor:pointer;
+  position:relative;
+  transition:.2s;
+}
+
+/* ===== TRAIL ===== */
+.trail{
+  position:fixed;
+  width:8px;
+  height:8px;
+  background:#00f2fe;
+  border-radius:50%;
+  pointer-events:none;
+  opacity:.7;
+}
+</style>
+</head>
+
+<body>
+
+<div class="cursor"></div>
+<div class="cursor-outline"></div>
+
+<div class="container">
+  <button class="btn">Explore</button>
+  <button class="btn">Contact</button>
+</div>
+
+<script>
+const cursor = document.querySelector('.cursor');
+const outline = document.querySelector('.cursor-outline');
+const buttons = document.querySelectorAll('.btn');
+
+let mouseX=0, mouseY=0;
+let outlineX=0, outlineY=0;
+
+/* ===== CURSOR FOLLOW ===== */
+document.addEventListener('mousemove', e=>{
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+  cursor.style.left = mouseX+'px';
+  cursor.style.top = mouseY+'px';
+
+  const trail = document.createElement('div');
+  trail.className='trail';
+  trail.style.left=mouseX+'px';
+  trail.style.top=mouseY+'px';
+  document.body.appendChild(trail);
+  setTimeout(()=>trail.remove(),500);
+});
+
+/* ===== SMOOTH OUTLINE ===== */
+function animate(){
+  outlineX += (mouseX - outlineX)*0.15;
+  outlineY += (mouseY - outlineY)*0.15;
+  outline.style.left = outlineX+'px';
+  outline.style.top = outlineY+'px';
+  requestAnimationFrame(animate);
+}
+animate();
+
+/* ===== MAGNETIC EFFECT ===== */
+buttons.forEach(btn=>{
+  btn.addEventListener('mousemove', e=>{
+    const rect = btn.getBoundingClientRect();
+    const x = e.clientX - rect.left - rect.width/2;
+    const y = e.clientY - rect.top - rect.height/2;
+    btn.style.transform = `translate(${x*0.3}px,${y*0.3}px)`;
+  });
+  btn.addEventListener('mouseleave',()=>{
+    btn.style.transform='translate(0,0)';
+  });
+});
+
+/* ===== SCALE CURSOR ON HOVER ===== */
+buttons.forEach(btn=>{
+  btn.addEventListener('mouseenter',()=>{
+    cursor.style.transform='translate(-50%,-50%) scale(2)';
+    outline.style.transform='translate(-50%,-50%) scale(1.5)';
+  });
+  btn.addEventListener('mouseleave',()=>{
+    cursor.style.transform='translate(-50%,-50%) scale(1)';
+    outline.style.transform='translate(-50%,-50%) scale(1)';
+  });
+});
+</script>
+
+</body>
+</html>
